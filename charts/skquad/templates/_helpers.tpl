@@ -33,7 +33,7 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end -}}
 
 {{- define "skquad.operatorImage" -}}
-{{- printf "%s:%s" .Values.image.operator.repository .Values.image.operator.tag -}}
+{{- printf "%s:%s" .Values.image.operator.repository (required "image.operator.tag is not set: set it to a published tag such as sha-<short-sha> (see the image comment in values.yaml)" .Values.image.operator.tag) -}}
 {{- end -}}
 
 {{- define "skquad.apiServerName" -}}
@@ -109,7 +109,7 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end -}}
 
 {{- define "skquad.apiServerImage" -}}
-{{- printf "%s:%s" .Values.image.apiServer.repository .Values.image.apiServer.tag -}}
+{{- printf "%s:%s" .Values.image.apiServer.repository (required "image.apiServer.tag is not set: set it to a published tag such as sha-<short-sha> (see the image comment in values.yaml)" .Values.image.apiServer.tag) -}}
 {{- end -}}
 
 {{- define "skquad.llmGatewayName" -}}
@@ -117,7 +117,7 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end -}}
 
 {{- define "skquad.llmGatewayImage" -}}
-{{- printf "%s:%s" .Values.image.llmGateway.repository .Values.image.llmGateway.tag -}}
+{{- printf "%s:%s" .Values.image.llmGateway.repository (required "image.llmGateway.tag is not set: set it to a published tag such as sha-<short-sha> (see the image comment in values.yaml)" .Values.image.llmGateway.tag) -}}
 {{- end -}}
 
 {{- define "skquad.llmGatewayMasterKeySecretName" -}}
@@ -141,7 +141,7 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end -}}
 
 {{- define "skquad.webImage" -}}
-{{- printf "%s:%s" .Values.image.web.repository .Values.image.web.tag -}}
+{{- printf "%s:%s" .Values.image.web.repository (required "image.web.tag is not set: set it to a published tag such as sha-<short-sha> (see the image comment in values.yaml)" .Values.image.web.tag) -}}
 {{- end -}}
 
 {{- define "skquad.postgresName" -}}
@@ -161,7 +161,7 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end -}}
 
 {{- define "skquad.embedderImage" -}}
-{{- printf "%s:%s" .Values.embedder.image.repository .Values.embedder.image.tag -}}
+{{- printf "%s:%s" .Values.embedder.image.repository (required "embedder.image.tag is not set: set it to a published tag such as sha-<short-sha> (see the image comment in values.yaml)" .Values.embedder.image.tag) -}}
 {{- end -}}
 
 {{- define "skquad.toolGatewayName" -}}
@@ -169,7 +169,7 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end -}}
 
 {{- define "skquad.toolGatewayImage" -}}
-{{- printf "%s:%s" .Values.image.toolGateway.repository .Values.image.toolGateway.tag -}}
+{{- printf "%s:%s" .Values.image.toolGateway.repository (required "image.toolGateway.tag is not set: set it to a published tag such as sha-<short-sha> (see the image comment in values.yaml)" .Values.image.toolGateway.tag) -}}
 {{- end -}}
 
 {{- /* S-364 step 1: dedicated in-cluster fence canary (headless Service name). */ -}}
@@ -226,11 +226,11 @@ kubernetes.default.svc:443
 {{- end -}}
 
 {{- define "skquad.browserServiceImage" -}}
-{{- printf "%s:%s" .Values.browserService.image.repository .Values.browserService.image.tag -}}
+{{- printf "%s:%s" .Values.browserService.image.repository (required "browserService.image.tag is not set: set it to a published tag such as sha-<short-sha> (see the image comment in values.yaml)" .Values.browserService.image.tag) -}}
 {{- end -}}
 
 {{- define "skquad.browserProxyImage" -}}
-{{- printf "%s:%s" .Values.browserService.proxyImage.repository .Values.browserService.proxyImage.tag -}}
+{{- printf "%s:%s" .Values.browserService.proxyImage.repository (required "browserService.proxyImage.tag is not set: set it to a published tag such as sha-<short-sha> (see the image comment in values.yaml)" .Values.browserService.proxyImage.tag) -}}
 {{- end -}}
 
 {{- define "skquad.browserInternalTokenSecretName" -}}
@@ -284,7 +284,7 @@ Usage: include "skquad.runtimeClassName" (list "<values path>" <value>)
 {{- end -}}
 
 {{- define "skquad.terminalServiceImage" -}}
-{{- printf "%s:%s" .Values.terminalService.image.repository .Values.terminalService.image.tag -}}
+{{- printf "%s:%s" .Values.terminalService.image.repository (required "terminalService.image.tag is not set: set it to a published tag such as sha-<short-sha> (see the image comment in values.yaml)" .Values.terminalService.image.tag) -}}
 {{- end -}}
 
 {{- define "skquad.stepCAName" -}}
@@ -352,7 +352,7 @@ gets the variable twice.
 {{- end -}}
 
 {{- define "skquad.k8sMcpImage" -}}
-{{- printf "%s:%s" .Values.image.k8sMcp.repository .Values.image.k8sMcp.tag -}}
+{{- printf "%s:%s" .Values.image.k8sMcp.repository (required "image.k8sMcp.tag is not set: set it to a published tag such as sha-<short-sha> (see the image comment in values.yaml)" .Values.image.k8sMcp.tag) -}}
 {{- end -}}
 
 {{- /*

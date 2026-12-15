@@ -149,7 +149,7 @@ spec:
             - name: SKQUAD_K8S_NAMESPACE
               value: {{ .Release.Namespace | quote }}
             - name: SKQUAD_AGENT_IMAGE
-              value: {{ printf "%s:%s" .Values.image.agentRuntime.repository .Values.image.agentRuntime.tag | quote }}
+              value: {{ printf "%s:%s" .Values.image.agentRuntime.repository (required "image.agentRuntime.tag is not set: set it to a published tag such as sha-<short-sha> (see the image comment in values.yaml)" .Values.image.agentRuntime.tag) | quote }}
             # S-294: flavor name -> image map (JSON). The control plane
             # validates agent flavor choices against this map and writes
             # the resolved image into the Agent CR. {} = base only.

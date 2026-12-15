@@ -216,8 +216,11 @@ The chart defaults to GHCR images published by the repository workflows:
 - optional: `skquad-browser-service`, `skquad-browser-proxy`,
   `skquad-terminal-service` (with `smallstep/step-ca`), `skquad-k8s-mcp`
 
-Override `image.*.repository` and `image.*.tag` for local builds, private
-registries, or a specific `sha-<short-sha>` image.
+Image tags have no default (the former default `0.1.0` is not a published tag).
+Set `image.*.tag` for every image you use, to a `sha-<short-sha>` tag (or
+`latest` for a throwaway install); the render fails with a message when one is
+missing. Override `image.*.repository` too for local builds or private
+registries.
 
 CRDs for `squads.skquad.io` and `agents.skquad.io` are installed from
 `charts/skquad/crds` before the rest of the chart.
