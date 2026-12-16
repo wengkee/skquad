@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, test/agent-full-go-1.26.12]
   pull_request:
 
 permissions:
