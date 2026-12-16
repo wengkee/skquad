@@ -26,10 +26,25 @@ jobs:
       GRYPE_SHA256: f1ba7e2917ee1395618de20a98da0aa7c0fb1788927797651047c50502a37538
     steps:
       - uses: actions/checkout@v7
+      # The runner's saved Docker Hub login is being rejected (401, then 429).
+      # These images are public: pull without a login, and fall back to the
+      # Docker Official Images copy on ECR Public.
+      - name: Pull the public base images without a login
+        run: |
+          set -euo pipefail
+          python3 -c 'import json,pathlib; p=pathlib.Path.home()/".docker/config.json"; print("saved logins:", list(json.loads(p.read_text()).get("auths",{})) if p.exists() else "none")'
+          docker logout
+          for i in python:3.14-slim node:22 "golang:${GO_TAG}"; do
+            if ! docker pull -q "$i"; then
+              docker pull -q "public.ecr.aws/docker/library/$i"
+              docker tag "public.ecr.aws/docker/library/$i" "$i"
+              echo "$i came from ECR Public"
+            fi
+          done
       - name: Build the base and agent-full images
         run: |
           set -euo pipefail
-          docker build --pull -t base:test agent-runtime
+          docker build -t base:test agent-runtime
           args=()
           # The new case uses the Dockerfile default, which is what the fix changes.
           [ "$EXPECT" = old ] && args=(--build-arg "GO_IMAGE=golang:${GO_TAG}")
