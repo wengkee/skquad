@@ -113,7 +113,7 @@ func TestRegisterTypedResources(t *testing.T) {
 
 	git := createTypedResource(t, handler, "git", map[string]any{
 		"name":           "skquad-git",
-		"policy_ceiling": map[string]any{"repos_allow": []string{"rossbrigoli/*"}, "allow_push": false},
+		"policy_ceiling": map[string]any{"repos_allow": []string{"skquad-ai/*"}, "allow_push": false},
 	})
 	require.Equal(t, "git", string(git.Type))
 }

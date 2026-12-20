@@ -74,20 +74,20 @@ class GitTypeWorkspaceFindTests(unittest.TestCase):
         }
 
     def test_single_repo_grant_matches(self):
-        found = ws.find_git_workspace([self._git_resource(["rossbrigoli/skquad"])])
-        self.assertEqual(found, ("git-1", "rossbrigoli/skquad", "main", "git"))
+        found = ws.find_git_workspace([self._git_resource(["skquad-ai/skquad"])])
+        self.assertEqual(found, ("git-1", "skquad-ai/skquad", "main", "git"))
 
     def test_multi_repo_grant_is_ambiguous(self):
         self.assertIsNone(
             ws.find_git_workspace(
-                [self._git_resource(["rossbrigoli/skquad", "rossbrigoli/gitops"])]
+                [self._git_resource(["skquad-ai/skquad", "skquad-ai/gitops"])]
             )
         )
 
     def test_glob_repo_is_ambiguous(self):
-        # A real-world grant shape: repos_allow: ["rossbrigoli/*"] —
+        # A real-world grant shape: repos_allow: ["skquad-ai/*"] —
         # one entry, many repos. Must NOT auto-prepare a literal glob URL.
-        self.assertIsNone(ws.find_git_workspace([self._git_resource(["rossbrigoli/*"])]))
+        self.assertIsNone(ws.find_git_workspace([self._git_resource(["skquad-ai/*"])]))
 
     def test_empty_repos_allow_skipped(self):
         self.assertIsNone(ws.find_git_workspace([self._git_resource([])]))
@@ -112,7 +112,7 @@ class GitTypePrepareTests(unittest.TestCase):
             "resource_id": "git-1",
             "endpoint": "",
             "manifest": {},
-            "constraints": {"repos_allow": ["rossbrigoli/skquad"], "allow_push": True},
+            "constraints": {"repos_allow": ["skquad-ai/skquad"], "allow_push": True},
         }
 
     def test_prepare_uses_gateway_clone_url_without_token(self):
@@ -135,7 +135,7 @@ class GitTypePrepareTests(unittest.TestCase):
             self.assertEqual(
                 clone_url,
                 "http://skquad-tool-gateway.skquad-system.svc.cluster.local:8080"
-                "/git/git-1/rossbrigoli/skquad.git",
+                "/git/git-1/skquad-ai/skquad.git",
             )
             self.assertEqual(handle.push_url, clone_url)
             self.assertEqual(handle.branch, "skquad/agent1/task1")

@@ -18,10 +18,10 @@ import (
 
 func flavorTestConfig() *config.Config {
 	cfg := testConfig()
-	cfg.AgentImage = "ghcr.io/rossbrigoli/skquad-agent-runtime:0.1.0"
+	cfg.AgentImage = "ghcr.io/skquad-ai/skquad-agent-runtime:0.1.0"
 	cfg.AgentFlavors = map[string]string{
-		"node-dev": "ghcr.io/rossbrigoli/skquad-agent-node-dev@sha256:aaaa",
-		"full-dev": "ghcr.io/rossbrigoli/skquad-agent-full-dev@sha256:bbbb",
+		"node-dev": "ghcr.io/skquad-ai/skquad-agent-node-dev@sha256:aaaa",
+		"full-dev": "ghcr.io/skquad-ai/skquad-agent-full-dev@sha256:bbbb",
 	}
 	return cfg
 }

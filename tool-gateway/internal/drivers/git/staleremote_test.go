@@ -20,18 +20,18 @@ func TestFindStaleCandidate(t *testing.T) {
 		policy.Grant{
 			ResourceID:   "new-git-res",
 			ResourceType: "git",
-			Ceiling:      json.RawMessage(`{"allow_push":true,"repos_allow":["rossbrigoli/skquad"]}`),
+			Ceiling:      json.RawMessage(`{"allow_push":true,"repos_allow":["skquad-ai/skquad"]}`),
 			Config:       json.RawMessage(`{"base_url":"https://github.com"}`),
 		},
 	)
-	c := FindStaleCandidate(snap, "rossbrigoli/skquad")
+	c := FindStaleCandidate(snap, "skquad-ai/skquad")
 	if c.ResourceID != "new-git-res" {
 		t.Fatalf("candidate = %+v, want new-git-res", c)
 	}
 	if c.BaseURL != "https://github.com" {
 		t.Fatalf("base url = %q", c.BaseURL)
 	}
-	if c := FindStaleCandidate(snap, "rossbrigoli/other"); c.ResourceID != "" {
+	if c := FindStaleCandidate(snap, "skquad-ai/other"); c.ResourceID != "" {
 		t.Fatalf("unexpected candidate for unmatched repo: %+v", c)
 	}
 	if c := FindStaleCandidate(nil, "x/y"); c.ResourceID != "" {
@@ -40,9 +40,9 @@ func TestFindStaleCandidate(t *testing.T) {
 	// Glob patterns work too (ceiling may use wildcards).
 	glob := snapWithGitGrants(policy.Grant{
 		ResourceID: "g", ResourceType: "git",
-		Ceiling: json.RawMessage(`{"repos_allow":["rossbrigoli/*"]}`),
+		Ceiling: json.RawMessage(`{"repos_allow":["skquad-ai/*"]}`),
 	})
-	if c := FindStaleCandidate(glob, "rossbrigoli/anything"); c.ResourceID != "g" {
+	if c := FindStaleCandidate(glob, "skquad-ai/anything"); c.ResourceID != "g" {
 		t.Fatalf("glob candidate = %+v", c)
 	}
 }
@@ -56,12 +56,12 @@ func TestRenderStaleErrorReceivePack(t *testing.T) {
 	cmd := stalePkt(old + " " + new + " refs/heads/main\x00report-status\n")
 	body := strings.NewReader(cmd)
 
-	r := httptest.NewRequest(http.MethodPost, "/git/dead-res/rossbrigoli/skquad.git/git-receive-pack", body)
+	r := httptest.NewRequest(http.MethodPost, "/git/dead-res/skquad-ai/skquad.git/git-receive-pack", body)
 	r.Header.Set("Content-Encoding", "")
 	w := httptest.NewRecorder()
 
-	cand := StaleCandidate{ResourceID: "live-res", SetURL: "http://gw/git/live-res/rossbrigoli/skquad.git"}
-	RenderStaleError(w, r, cand, "rossbrigoli/skquad", "git-receive-pack", false)
+	cand := StaleCandidate{ResourceID: "live-res", SetURL: "http://gw/git/live-res/skquad-ai/skquad.git"}
+	RenderStaleError(w, r, cand, "skquad-ai/skquad", "git-receive-pack", false)
 
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200 (protocol-level report)", w.Code)
@@ -70,7 +70,7 @@ func TestRenderStaleErrorReceivePack(t *testing.T) {
 		t.Fatalf("X-Skquad-Error = %q", got)
 	}
 	b := w.Body.String()
-	for _, want := range []string{"unpack ng", "ng refs/heads/main", "git_remote_stale", "git remote set-url origin http://gw/git/live-res/rossbrigoli/skquad.git", "0000"} {
+	for _, want := range []string{"unpack ng", "ng refs/heads/main", "git_remote_stale", "git remote set-url origin http://gw/git/live-res/skquad-ai/skquad.git", "0000"} {
 		if !strings.Contains(b, want) {
 			t.Fatalf("report-status missing %q in:\n%s", want, b)
 		}
@@ -87,10 +87,10 @@ func TestRenderStaleErrorReceivePack(t *testing.T) {
 }
 
 func TestRenderStaleErrorV2ReceivePack(t *testing.T) {
-	r := httptest.NewRequest(http.MethodPost, "/git/dead/rossbrigoli/skquad.git/git-receive-pack", nil)
+	r := httptest.NewRequest(http.MethodPost, "/git/dead/skquad-ai/skquad.git/git-receive-pack", nil)
 	r.Header.Set("X-Git-Protocol", "version=2")
 	w := httptest.NewRecorder()
-	RenderStaleError(w, r, StaleCandidate{ResourceID: "live"}, "rossbrigoli/skquad", "git-receive-pack", false)
+	RenderStaleError(w, r, StaleCandidate{ResourceID: "live"}, "skquad-ai/skquad", "git-receive-pack", false)
 	if !strings.HasPrefix(w.Body.String(), "# v2 receive-pack responder\n") {
 		t.Fatalf("v2 banner missing:\n%s", w.Body.String())
 	}
@@ -100,9 +100,9 @@ func TestRenderStaleErrorV2ReceivePack(t *testing.T) {
 }
 
 func TestRenderStaleErrorNoCandidate(t *testing.T) {
-	r := httptest.NewRequest(http.MethodGet, "/git/dead/rossbrigoli/skquad.git/info/refs?service=git-upload-pack", nil)
+	r := httptest.NewRequest(http.MethodGet, "/git/dead/skquad-ai/skquad.git/info/refs?service=git-upload-pack", nil)
 	w := httptest.NewRecorder()
-	RenderStaleError(w, r, StaleCandidate{}, "rossbrigoli/skquad", "git-upload-pack", true)
+	RenderStaleError(w, r, StaleCandidate{}, "skquad-ai/skquad", "git-upload-pack", true)
 	if w.Code != http.StatusForbidden {
 		t.Fatalf("status = %d, want 403", w.Code)
 	}
@@ -122,10 +122,10 @@ func TestRenderStaleErrorDiscoveryPushIsTextPlain(t *testing.T) {
 	// info/refs?service=git-receive-pack is DISCOVERY: must be 403 +
 	// text/plain ERROR (git prints it), never a report-status (the
 	// client would parse it as a malformed advertisement).
-	r := httptest.NewRequest(http.MethodGet, "/git/dead/rossbrigoli/skquad.git/info/refs?service=git-receive-pack", nil)
+	r := httptest.NewRequest(http.MethodGet, "/git/dead/skquad-ai/skquad.git/info/refs?service=git-receive-pack", nil)
 	w := httptest.NewRecorder()
-	cand := StaleCandidate{ResourceID: "live-res", SetURL: "http://gw/git/live-res/rossbrigoli/skquad.git"}
-	RenderStaleError(w, r, cand, "rossbrigoli/skquad", "git-receive-pack", true)
+	cand := StaleCandidate{ResourceID: "live-res", SetURL: "http://gw/git/live-res/skquad-ai/skquad.git"}
+	RenderStaleError(w, r, cand, "skquad-ai/skquad", "git-receive-pack", true)
 	if w.Code != http.StatusForbidden {
 		t.Fatalf("status = %d, want 403", w.Code)
 	}

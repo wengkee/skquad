@@ -1019,7 +1019,7 @@ which is already shared).
 ```jsonc
 // ssh resource endpoint_config additions
 "artifact": {
-  "git_url": "https://github.com/rossbrigoli/infra-playbooks.git",
+  "git_url": "https://github.com/skquad-ai/infra-playbooks.git",
   "default_branch": "main",
   "playbooks_path": "playbooks/"
 }

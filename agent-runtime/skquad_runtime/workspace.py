@@ -183,7 +183,7 @@ def _git_workspace_entry(res: object, rid: str):
         for r in constraints.get("repos_allow", []) or []
         if str(r).strip()
     ]
-    # A glob ("rossbrigoli/*") names many repos — ambiguous for
+    # A glob ("skquad-ai/*") names many repos — ambiguous for
     # auto-prepare just like a multi-repo list.
     if len(repos) != 1 or any(ch in repos[0] for ch in "*?["):
         return None
@@ -220,7 +220,7 @@ def find_git_workspace(resources: Sequence[object] | None):
       the grant's effective ``repos_allow`` names exactly ONE repo —
       otherwise the choice is ambiguous and the task brief's git guidance
       lets the agent pick. ``repo_url_or_repo_path`` is the repo path
-      (e.g. ``rossbrigoli/skquad``), not a full URL.
+      (e.g. ``skquad-ai/skquad``), not a full URL.
     """
     for res in resources or []:
         resource_type = str(_field(res, "resource_type", ""))

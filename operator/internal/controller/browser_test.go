@@ -717,7 +717,7 @@ func TestBrowserConfigFromChartDefaults(t *testing.T) {
 		EnvBrowserNamespace:      "skquad-browser",
 		EnvBrowserPerAgent:       "true",
 		EnvBrowserNamePrefix:     "browser-",
-		EnvBrowserServiceImage:   "ghcr.io/rossbrigoli/skquad-browser-service:0.1.0",
+		EnvBrowserServiceImage:   "ghcr.io/skquad-ai/skquad-browser-service:0.1.0",
 		EnvBrowserSharedProxyURL: "http://skquad-http-proxy.skquad-egress.svc.cluster.local:8888",
 		EnvBrowserPullPolicy:     "IfNotPresent",
 		EnvBrowserPort:           "8090",

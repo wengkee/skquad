@@ -583,7 +583,7 @@ metadata:
 spec:
   agentId: a-1
   squadId: s-1
-  image: ghcr.io/rossbrigoli/skquad-agent-runtime:latest
+  image: ghcr.io/skquad-ai/skquad-agent-runtime:latest
   desiredActive: true
   permissions:
     scopes:

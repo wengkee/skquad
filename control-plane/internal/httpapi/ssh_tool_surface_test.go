@@ -85,7 +85,7 @@ const tg11Ceiling = `{"hosts_allow":["web1.staging.example.internal","web1.examp
  "host_groups":{"staging":{"hosts":["web1.staging.example.internal"],"tier":"medium"},"prod":{"hosts":["web1.example.internal","web2.example.internal"],"tier":"high"}},
  "mirrors_allow":["pypi.example.internal"],"require_tip":{"high":true}}`
 
-const tg11Artifact = `{"artifact":{"git_url":"https://github.com/rossbrigoli/infra-playbooks.git","default_branch":"main","playbooks_path":"playbooks/"}}`
+const tg11Artifact = `{"artifact":{"git_url":"https://github.com/skquad-ai/infra-playbooks.git","default_branch":"main","playbooks_path":"playbooks/"}}`
 
 func toolNames(raw json.RawMessage) map[string]bool {
 	var tools []map[string]any

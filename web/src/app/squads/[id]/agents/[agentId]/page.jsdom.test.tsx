@@ -1631,7 +1631,7 @@ describe("configuration tab", () => {
         type: "git",
         name: "Skquad Project Git Repo",
         status: "active",
-        policy_ceiling: { repos_allow: ["rossbrigoli/skquad"], allow_push: true, push_refs_allow: ["refs/heads/feat/**"] },
+        policy_ceiling: { repos_allow: ["skquad-ai/skquad"], allow_push: true, push_refs_allow: ["refs/heads/feat/**"] },
       },
     ];
     render(<AgentProfilePage />);
@@ -1642,7 +1642,7 @@ describe("configuration tab", () => {
     await chooseOption(typeSel, "Git repos");
     const resSel = within(dialog).getByLabelText("Resource");
     await chooseOption(resSel, "Skquad Project Git Repo");
-    expect(within(dialog).getByText(/Resource ceiling: repos: rossbrigoli\/skquad · push: allowed/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Resource ceiling: repos: skquad-ai\/skquad · push: allowed/)).toBeInTheDocument();
     await userEvent.click(within(dialog).getByLabelText("Allow push"));
     await userEvent.type(within(dialog).getByLabelText(/Push refs allow-list/), "refs/heads/feat/**");
     await userEvent.click(within(dialog).getByRole("button", { name: "Grant" }));

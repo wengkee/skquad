@@ -17,17 +17,17 @@ import (
 
 func TestResolveAgentImage(t *testing.T) {
 	w := &CRWriter{
-		agentImage: "ghcr.io/rossbrigoli/skquad-agent-runtime:0.1.0",
+		agentImage: "ghcr.io/skquad-ai/skquad-agent-runtime:0.1.0",
 		agentFlavors: map[string]string{
-			"node-dev": "ghcr.io/rossbrigoli/skquad-agent-node-dev@sha256:aaaa",
+			"node-dev": "ghcr.io/skquad-ai/skquad-agent-node-dev@sha256:aaaa",
 		},
 	}
 	cases := []struct{ flavor, want string }{
-		{"", "ghcr.io/rossbrigoli/skquad-agent-runtime:0.1.0"},
-		{"base", "ghcr.io/rossbrigoli/skquad-agent-runtime:0.1.0"},
-		{"node-dev", "ghcr.io/rossbrigoli/skquad-agent-node-dev@sha256:aaaa"},
-		{"NODE-DEV", "ghcr.io/rossbrigoli/skquad-agent-node-dev@sha256:aaaa"}, // normalized
-		{"ghost-dev", "ghcr.io/rossbrigoli/skquad-agent-runtime:0.1.0"},       // unknown → default
+		{"", "ghcr.io/skquad-ai/skquad-agent-runtime:0.1.0"},
+		{"base", "ghcr.io/skquad-ai/skquad-agent-runtime:0.1.0"},
+		{"node-dev", "ghcr.io/skquad-ai/skquad-agent-node-dev@sha256:aaaa"},
+		{"NODE-DEV", "ghcr.io/skquad-ai/skquad-agent-node-dev@sha256:aaaa"}, // normalized
+		{"ghost-dev", "ghcr.io/skquad-ai/skquad-agent-runtime:0.1.0"},       // unknown → default
 	}
 	for _, tc := range cases {
 		if got := w.resolveAgentImage(tc.flavor); got != tc.want {
@@ -54,7 +54,7 @@ func TestUpsertAgentWritesFlavorResolvedImage(t *testing.T) {
 		groupVersion: testAPIVersion,
 		agentImage:   runtimeImageRef,
 		agentFlavors: map[string]string{
-			"python-dev": "ghcr.io/rossbrigoli/skquad-agent-python-dev@sha256:cccc",
+			"python-dev": "ghcr.io/skquad-ai/skquad-agent-python-dev@sha256:cccc",
 		},
 		token:  testToken,
 		client: server.Client(),
@@ -64,7 +64,7 @@ func TestUpsertAgentWritesFlavorResolvedImage(t *testing.T) {
 		t.Fatal(err)
 	}
 	spec := gotBody["spec"].(map[string]any)
-	if got := spec["image"]; got != "ghcr.io/rossbrigoli/skquad-agent-python-dev@sha256:cccc" {
+	if got := spec["image"]; got != "ghcr.io/skquad-ai/skquad-agent-python-dev@sha256:cccc" {
 		t.Fatalf("spec.image = %v, want the flavor image", got)
 	}
 

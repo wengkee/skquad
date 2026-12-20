@@ -52,7 +52,7 @@ class TaskBriefGitTests(unittest.TestCase):
             {"SKQUAD_TOOL_GATEWAY_URL": "http://gw:8080"},
             clear=False,
         ):
-            brief = handler._task_brief(_task(), resources=[_git_resource(repos_allow=["rossbrigoli/skquad"], allow_push=True)])
+            brief = handler._task_brief(_task(), resources=[_git_resource(repos_allow=["skquad-ai/skquad"], allow_push=True)])
         ws = brief.to_payload()["workspace"]
         self.assertTrue(ws["prepared"])
         self.assertEqual(ws["path"], "/workspace/git/git-1")
@@ -60,7 +60,7 @@ class TaskBriefGitTests(unittest.TestCase):
         self.assertEqual(ws["branch_hint"], "skquad/agent-1/task-1")
         self.assertEqual(ws["resource_id"], "git-1")
         self.assertEqual(ws["git"]["gateway"], "http://gw:8080/git/git-1/")
-        self.assertEqual(ws["git"]["repos_allow"], ["rossbrigoli/skquad"])
+        self.assertEqual(ws["git"]["repos_allow"], ["skquad-ai/skquad"])
         self.assertTrue(ws["git"]["allow_push"])
 
     def test_git_guidance_without_prepared_workspace(self):
