@@ -1,0 +1,71 @@
+name: default CNI fence test
+on:
+  push:
+    branches: [test/default-cni-fence]
+permissions: {}
+jobs:
+  fence:
+    name: ${{ matrix.cluster }} / ${{ matrix.profile }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        cluster: [minikube, kind]
+        profile: [minimal, standard]
+    steps:
+      - name: Start cluster with its default CNI
+        run: |
+          if [ "${{ matrix.cluster }}" = minikube ]; then
+            command -v minikube || { curl -fsSLo mk https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64 && sudo install mk /usr/local/bin/minikube; }
+            minikube version; minikube start --driver=docker --container-runtime=containerd
+          else
+            kind version; kind create cluster
+          fi
+          kubectl wait --for=condition=Ready node --all --timeout=180s
+          kubectl version
+          kubectl -n kube-system get ds -o custom-columns='NAME:.metadata.name,IMAGE:.spec.template.spec.containers[0].image'
+      - name: Policy test
+        run: |
+          kubectl create ns t
+          kubectl -n t run canary --image=busybox:1.36 --labels=app=canary -- sh -c 'mkdir /w; echo ok >/w/index.html; httpd -f -p 80 -h /w'
+          kubectl -n t run client --image=busybox:1.36 --labels=app=client -- sleep 3600
+          kubectl -n t wait --for=condition=Ready pod/canary pod/client --timeout=180s
+          IP=$(kubectl -n t get pod canary -o jsonpath='{.status.podIP}')
+          probe() {
+            if kubectl -n t exec client -- wget -T 4 -qO- "http://$IP" >/dev/null 2>&1; then c=REACHABLE; else c=BLOCKED; fi
+            if kubectl -n t exec client -- wget -T 8 -qO- http://1.1.1.1 >/dev/null 2>&1; then i=reachable; else i=blocked; fi
+            echo "RESULT $1: canary=$c internet=$i"
+          }
+          fence() {
+            printf '%s\n' 'apiVersion: networking.k8s.io/v1' 'kind: NetworkPolicy' 'metadata: {name: fence, namespace: t}' 'spec:' \
+              '  podSelector: {matchLabels: {app: client}}' '  policyTypes: [Egress]' \
+              "  egress: [{ports: [{port: 80, protocol: TCP}], to: [{ipBlock: {cidr: 0.0.0.0/0, except: [$1]}}]}]" | kubectl apply -f -
+            sleep 10
+          }
+          probe "no-policy"
+          fence "10.42.0.0/16, 10.43.0.0/16"; probe "k3s-ranges"
+          fence "10.244.0.0/16, 10.96.0.0/12"; probe "correct-ranges"
+          kubectl delete ns t --wait=false
+      - name: One-line install
+        env:
+          SKQUAD_PROFILE: ${{ matrix.profile }}
+          SKQUAD_YES: "1"
+        run: curl -fsSL https://github.com/skquad-ai/skquad-platform-operator/releases/latest/download/install.sh | bash
+      - name: Add the tool gateway to minimal
+        if: matrix.profile == 'minimal'
+        run: |
+          kubectl -n skquad get skquadplatform
+          kubectl -n skquad patch skquadplatform skquad --type=merge -p '{"spec":{"components":{"toolGateway":{"enabled":true,"clusterCIDRs":["10.244.0.0/16","10.96.0.0/12"]}}}}'
+          for i in $(seq 1 60); do
+            [ "$(kubectl -n skquad get deploy skquad-tool-gateway -o jsonpath='{.status.readyReplicas}' 2>/dev/null)" = 1 ] && break; sleep 5
+          done
+          echo "RESULT gateway readyReplicas=$(kubectl -n skquad get deploy skquad-tool-gateway -o jsonpath='{.status.readyReplicas}') after about $((i*5))s"
+          kubectl -n skquad wait --for=condition=Ready skquadplatform/skquad --timeout=120s
+      - name: State
+        if: always()
+        run: |
+          kubectl get skquadplatform -A || true
+          kubectl get pods -A || true
+          kubectl -n skquad get skquadplatform skquad -o jsonpath='{.spec.components.toolGateway.clusterCIDRs}{"\n"}{.status.conditions}{"\n"}' || true
+          kubectl -n skquad logs deploy/skquad-tool-gateway --tail=8 || true
